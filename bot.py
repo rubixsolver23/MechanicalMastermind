@@ -16,7 +16,7 @@ def OneWhite(code, previous):
     else:
         return False
 
-    totalsharedcolors = 0
+    totalsharedcolors = []
     for i in range(4):
         
         
@@ -42,7 +42,24 @@ def OneWhite(code, previous):
     return True
 
 def TwoWhite(code, previous):
-    pass
+    
+
+    #remove all that have matches (same color in same spot)
+
+    #remove all that share more than 2 colors
+    totalsharedcolors = []
+    for i in range(4):
+    
+        if previous.code[i] in code:
+            #appends only if the color in previous code is found in code
+            totalsharedcolors.append(i)
+
+    #remove all that don't share at least 2 colors
+    if len(totalsharedcolors) < 2:
+        return False
+    #checks if the answer shares more than 1 color with the previous answer.
+    if len(totalsharedcolors) > 2:
+        return False
 
 def main():
     previouslyenteredcode = Code(["1", "2", "4", "6"], {"R":0, "W":1})
