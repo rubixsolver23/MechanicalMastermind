@@ -27,10 +27,12 @@ def OneWhite(code, previous):
         #DEBUG NOTE: THIS MAY CAUSE PROBLEMS!!!!!!!!!
         #we need to remove options that share more than 1 DIFFERENT color with the previous answer
         if previous.code[i] in code:
+            #appends only if the color in previous code is found in code
             totalsharedcolors.append(i)
     
     #checks if the answer shares more than 1 color with the previous answer.
-    for i in totalsharedcolors:
+    if len(totalsharedcolors) > 1:
+        return False
 
         
     
@@ -40,7 +42,7 @@ def OneWhite(code, previous):
     return True
 
 def TwoWhite(code, previous):
-
+    pass
 
 def main():
     previouslyenteredcode = Code(["1", "2", "4", "6"], {"R":0, "W":1})
