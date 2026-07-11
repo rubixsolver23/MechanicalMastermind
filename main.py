@@ -1,13 +1,15 @@
 import bot
 
 class Board:
-    def __init__(self):
-        self.holes = 4 # how many slots are in the code
-        self.maxGuesses = 10
+    def __init__(self, holes, colors, maxGuesses):
+        self.holes = holes # how many slots are in the code
+        self.numberOfColors = colors # how many colors are in the code
+        self.maxGuesses = maxGuesses
         self.guesses = [] # This holds each guess, given as a list of lists, where each inner list is a guess
         self.feedback = [] # This will hold the feedback for each guess, given as a list of dictionaries with keys "R" and "W"
         self.code = [] # the code to be guessed, given as a list of integers
         self.usingBot = False # This is a flag to indicate whether the bot is being used or not. If it is, then the bot will make guesses for you.
+        self.bot = None # This will hold the bot object if the bot is being used.
         self.currentRound = 0 # this starts at 0, but increments by 1 at the beginning of the round() function so it lines up with the number of guesses made.
 
     def __repr__(self):
@@ -55,7 +57,7 @@ class Board:
         This function creates a random code to be guessed. It is called at the beginning of the game.
         '''
         import random
-        self.code = [random.randint(1, 6) for _ in range(self.holes)]
+        self.code = [random.randint(1, self.numberOfColors) for _ in range(self.holes)]
     
     def addGuess(self, guess, feedback):
         '''
@@ -95,15 +97,16 @@ class Board:
         It runs differently depending on whether the bot is being used or not. If the bot is being used, it will call the bot's guess function. If not, it will prompt the user for input.
         '''
         if self.usingBot:
-            pass # This is where you would call the bot's guess function, e.g. bot.guess(self)
+            guess = self.bot.makeGuess()
+            return guess
         else:
             while True:
-                guess = input("Enter your guess (4 digits, each between 1 and 6): ")
+                guess = input(f"Enter your guess ({self.holes} digits, each between 1 and {self.numberOfColors}): ")
                 if len(guess) != self.holes:
                     print(f"Your guess must be {self.holes} digits long.")
                     continue
-                if not all(c in "123456" for c in guess):
-                    print("Your guess must only contain digits between 1 and 6.")
+                if not all(c in "".join(str(i) for i in range(1, self.numberOfColors + 1)) for c in guess):
+                    print(f"Your guess must only contain digits between 1 and {self.numberOfColors}.")
                     continue
                 return [int(c) for c in guess]
         
@@ -111,22 +114,35 @@ class Board:
         '''
         This function runs a round of the game.
         '''
+        self.currentRound += 1
         print(self)
+        if self.usingBot:
+            input("Enter for next round...")
         guess = self.promptGuess()
         feedback = self.gradeGuess(guess)
+        self.addGuess(guess, feedback)
         if feedback["R"] == self.holes:
             return True
-        self.addGuess(guess, feedback)
+
+        if self.usingBot:
+            self.bot.previousGuess = bot.Code(guess, feedback)
+            self.bot.previousGuesses.append(self.bot.previousGuess)
+
         return False
 
-    
+def main():
+    mainBoard = Board(5, 8, 12) # this is a board with 5 holes, 8 colors, and a maximum of 12 guesses. You can change these numbers to whatever you want.
+    mainBoard.createCode() # This creates a random code to be guessed.
 
-mainBoard = Board()
-mainBoard.createCode() # This creates a random code to be guessed. 
+    mainBoard.usingBot = True # This sets the flag to indicate that the bot is being used. You can set this to False if you want to play manually.
+    mainBoard.bot = bot.Bot(mainBoard.holes, mainBoard.numberOfColors) # This creates a bot object with the same number of holes and colors as the board.
 
-while mainBoard.currentRound < mainBoard.maxGuesses:
-    if mainBoard.round(): # This runs a round of the game. You can call this function as many times as you want to play multiple rounds.
-        break
+    while mainBoard.currentRound < mainBoard.maxGuesses:
+        if mainBoard.round(): # This runs a round of the game. You can call this function as many times as you want to play multiple rounds.
+            break
 
-print(mainBoard)
-print("Congratulations! You guessed the code!")
+    print(mainBoard)
+    print("Congratulations! You guessed the code!")
+
+if __name__ == "__main__":
+    main()
